@@ -11,7 +11,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/prometheus/exporter-toolkit/web"
-	"github.com/resmoio/kubernetes-event-exporter/pkg/version"
+	"github.com/zimbres/kubernetes-event-exporter/pkg/version"
 )
 
 type Store struct {

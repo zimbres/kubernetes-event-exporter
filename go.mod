@@ -1,4 +1,4 @@
-module github.com/resmoio/kubernetes-event-exporter
+module github.com/zimbres/kubernetes-event-exporter
 
 go 1.27.5
 
