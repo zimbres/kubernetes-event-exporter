@@ -91,7 +91,7 @@ func TestEventWatcher_EventAge_whenEventCreatedBeforeStartup(t *testing.T) {
 	// event is 3m before stratup time -> expect silently dropped
 	assert.True(t, ew.isEventDiscarded(&event1))
 	assert.NotContains(t, output.String(), "Event discarded as being older then maxEventAgeSeconds")
-	ew.onEvent(&event1)
+	ew.OnAdd(&event1, true)
 	assert.NotContains(t, output.String(), "Received event")
 	assert.Equal(t, float64(0), testutil.ToFloat64(metricsStore.EventsProcessed))
 
@@ -101,7 +101,7 @@ func TestEventWatcher_EventAge_whenEventCreatedBeforeStartup(t *testing.T) {
 
 	assert.True(t, ew.isEventDiscarded(&event2))
 	assert.NotContains(t, output.String(), "Event discarded as being older then maxEventAgeSeconds")
-	ew.onEvent(&event2)
+	ew.OnAdd(&event2, false)
 	assert.NotContains(t, output.String(), "Received event")
 	assert.Equal(t, float64(0), testutil.ToFloat64(metricsStore.EventsProcessed))
 
@@ -141,7 +141,7 @@ func TestEventWatcher_EventAge_whenEventCreatedAfterStartupAndBeforeMaxAge(t *te
 
 	assert.False(t, ew.isEventDiscarded(&event1))
 	assert.NotContains(t, output.String(), "Event discarded as being older then maxEventAgeSeconds")
-	ew.onEvent(&event1)
+	ew.OnAdd(&event1, true)
 	assert.Contains(t, output.String(), "test-1")
 	assert.Contains(t, output.String(), "Received event")
 	assert.Equal(t, float64(1), testutil.ToFloat64(metricsStore.EventsProcessed))
@@ -157,7 +157,7 @@ func TestEventWatcher_EventAge_whenEventCreatedAfterStartupAndBeforeMaxAge(t *te
 
 	assert.False(t, ew.isEventDiscarded(&event2))
 	assert.NotContains(t, output.String(), "Event discarded as being older then maxEventAgeSeconds")
-	ew.onEvent(&event2)
+	ew.OnAdd(&event2, false)
 	assert.Contains(t, output.String(), "test-2")
 	assert.Contains(t, output.String(), "Received event")
 	assert.Equal(t, float64(2), testutil.ToFloat64(metricsStore.EventsProcessed))
@@ -200,7 +200,7 @@ func TestEventWatcher_EventAge_whenEventCreatedAfterStartupAndAfterMaxAge(t *tes
 	assert.True(t, ew.isEventDiscarded(&event1))
 	assert.Contains(t, output.String(), "event1")
 	assert.Contains(t, output.String(), "Event discarded as being older then maxEventAgeSeconds")
-	ew.onEvent(&event1)
+	ew.OnAdd(&event1, true)
 	assert.NotContains(t, output.String(), "Received event")
 	assert.Equal(t, float64(0), testutil.ToFloat64(metricsStore.EventsProcessed))
 
@@ -213,7 +213,7 @@ func TestEventWatcher_EventAge_whenEventCreatedAfterStartupAndAfterMaxAge(t *tes
 	assert.True(t, ew.isEventDiscarded(&event2))
 	assert.Contains(t, output.String(), "event2")
 	assert.Contains(t, output.String(), "Event discarded as being older then maxEventAgeSeconds")
-	ew.onEvent(&event2)
+	ew.OnAdd(&event2, false)
 	assert.NotContains(t, output.String(), "Received event")
 	assert.Equal(t, float64(0), testutil.ToFloat64(metricsStore.EventsProcessed))
 
@@ -254,7 +254,7 @@ func TestOnEvent_WithObjectMetadata(t *testing.T) {
 			Name: "test-1",
 		},
 	}
-	ew.onEvent(&event1)
+	ew.OnAdd(&event1, true)
 
 	require.Equal(t, types.UID("test"), event.InvolvedObject.UID)
 	require.Equal(t, "test-1", event.InvolvedObject.Name)
@@ -292,7 +292,7 @@ func TestOnEvent_DeletedObjects(t *testing.T) {
 		},
 	}
 
-	ew.onEvent(&event1)
+	ew.OnAdd(&event1, true)
 
 	require.Equal(t, types.UID("test"), event.InvolvedObject.UID)
 	require.Equal(t, "test-1", event.InvolvedObject.Name)
